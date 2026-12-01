@@ -1,42 +1,64 @@
 # Metal Bands CRUD API
 
-REST API developed with Python and FastAPI to manage information about metal bands. It allows users to create, retrieve, update, and delete records stored in a database.
+A REST API built with Python and FastAPI to manage metal band records. It provides CRUD (Create, Read, Update, Delete) operations and uses SQLModel to interact with a relational database.
 
-This project was developed to practice REST API development, database management, and CRUD operations.
+This project was developed to practice REST API development, database management, data validation, and dependency injection.
 
 ## Technologies
 
-- **Python:** Main programming language.
-- **FastAPI:** Framework for building the REST API.
-- **SQLModel:** ORM for database interactions.
-- **Pydantic:** Data validation and management.
-- **SQLAlchemy:** Database toolkit and ORM.
-- **PyMySQL:** MySQL database driver.
-- **python-dotenv:** Environment variable management.
-- **Uvicorn:** ASGI server.
+- **Python** – Main programming language.
+- **FastAPI** – Framework for building the REST API.
+- **SQLModel** – Database modeling and ORM.
+- **Pydantic** – Data validation and serialization.
+- **SQLAlchemy** – Database engine and connection management.
+- **python-dotenv** – Environment variable management.
+- **Uvicorn** – ASGI server.
 
 ## Features
 
-The API supports the following operations:
+- Create new metal band records.
+- Retrieve a band by its ID.
+- Retrieve a list of bands with pagination.
+- Update existing band information.
+- Delete band records.
+- Automatically create database tables when the application starts.
+- Validate request data using Pydantic and SQLModel.
+- Handle database sessions through FastAPI dependency injection.
+- Return HTTP 404 errors when a requested band does not exist.
+
+## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/bandas/` | Create a new band. |
 | GET | `/bandas/` | Retrieve all bands. |
-| GET | `/bandas/{banda_id}` | Retrieve a band by its ID. |
-| PATCH | `/bandas/{banda_id}` | Update an existing band's information. |
+| GET | `/bandas/{banda_id}` | Retrieve a band by ID. |
+| PATCH | `/bandas/{banda_id}` | Update an existing band. |
 | DELETE | `/bandas/{banda_id}` | Delete a band. |
 
-### Band attributes
+### Band Data Model
 
-Each record contains the following fields:
+Each band contains the following attributes:
 
-- `id`: Unique identifier.
-- `nombre`: Band name.
-- `genero`: Music genre.
-- `pais`: Country of origin.
+| Field | Type | Description |
+|---|---|---|
+| `id` | Integer | Unique identifier (primary key). |
+| `nombre` | String | Band name. |
+| `genero` | String | Music genre. |
+| `pais` | String | Country of origin. |
 
-The endpoint for retrieving all bands supports pagination through the `offset` and `limit` parameters.
+### Pagination
+
+The endpoint `GET /bandas/` supports pagination through two query parameters:
+
+- `offset`: Number of records to skip. Default: `0`.
+- `limit`: Maximum number of records to return. Default: `10`. Maximum: `100`.
+
+Example:
+
+```text
+/bandas/?offset=0&limit=10
+```
 
 ## Installation and Setup
 
@@ -53,7 +75,7 @@ cd metal-bands-crud-api
 python -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate it:
 
 **Linux / macOS**
 ```bash
@@ -73,19 +95,27 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project's root directory:
+Create a `.env` file in the project root directory and define your database connection URL:
+
+```env
+DATABASE_URL=your_database_connection_url
+```
+
+For example, using MySQL with PyMySQL:
 
 ```env
 DATABASE_URL=mysql+pymysql://username:password@localhost:3306/metal_bands
 ```
 
-Replace the connection details with your own database credentials. The database must be created beforehand.
+Replace the connection details with your own database credentials.
 
-**Important:** Do not commit your `.env` file or expose database credentials in the repository.
+**Note:** The database itself must exist before starting the application. SQLModel automatically creates the required tables when the application starts.
 
-### 5. Run the API
+Do not commit your `.env` file or expose database credentials in the repository.
 
-If your main Python file is named `main.py`, start the server with:
+### 5. Run the application
+
+If your Python file is named `main.py`, start the development server with:
 
 ```bash
 uvicorn main:app --reload
@@ -97,16 +127,16 @@ The API will be available at:
 http://127.0.0.1:8000
 ```
 
-## Interactive Documentation
+## Interactive API Documentation
 
-FastAPI automatically generates interactive API documentation.
+FastAPI automatically generates interactive documentation for testing the available endpoints.
 
-Once the application is running, access:
+Once the server is running, access:
 
 - **Swagger UI:** http://127.0.0.1:8000/docs
 - **ReDoc:** http://127.0.0.1:8000/redoc
 
-## Example Request
+## Example Requests
 
 ### Create a band
 
@@ -120,14 +150,31 @@ Once the application is running, access:
 }
 ```
 
-### Retrieve all bands
+### Retrieve a band
 
-**GET** `/bandas/`
+**GET** `/bandas/1`
 
-Pagination example:
+### Update a band
 
-```text
-/bandas/?offset=0&limit=10
+**PATCH** `/bandas/1`
+
+```json
+{
+  "genero": "Thrash Metal"
+}
+```
+
+### Delete a band
+
+**DELETE** `/bandas/1`
+
+Successful response:
+
+```json
+{
+  "ok": true,
+  "message": "Banda eliminada correctamente"
+}
 ```
 
 ## Author
